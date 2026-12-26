@@ -1,0 +1,689 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football Arena</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#081321;color:#fff;
+ font-family:Tahoma,Arial,sans-serif;
+}
+header{
+ text-align:center;padding:25px 10px;
+ background:linear-gradient(130deg,#102b43,#087b56);
+ border-bottom:3px solid #21df91;
+}
+header h1{color:#39f2a4;margin:0;font-size:27px}
+header p{color:#d4eee4}
+.coins{
+ position:sticky;top:0;z-index:5;
+ text-align:center;padding:14px;
+ background:#14263e;color:#ffd34e;
+ font-size:19px;border-bottom:1px solid #34485e;
+}
+nav{
+ display:flex;gap:7px;overflow-x:auto;
+ padding:12px;background:#101e31;
+}
+nav button{
+ flex-shrink:0;background:#243a53;color:white;
+ border:0;padding:12px;border-radius:9px;
+ font-family:inherit;
+}
+nav button.active{background:#08a96c}
+main{max-width:850px;margin:auto;padding:14px}
+.section{display:none}
+.section.active{display:block}
+h2{color:#39e9a0;font-size:21px}
+.card{
+ background:#14283f;padding:15px;
+ border:1px solid #2b435c;
+ border-radius:13px;margin:12px 0;
+}
+.hero{
+ text-align:center;padding:25px 10px;
+ background:linear-gradient(130deg,#123b50,#086447);
+ border-radius:15px;
+}
+.ball{font-size:48px}
+button{cursor:pointer;font-family:inherit}
+.primary{
+ width:100%;padding:14px;
+ background:#08aa70;color:white;
+ border:0;border-radius:9px;margin-top:8px;
+}
+.secondary{
+ padding:10px;background:#29445f;
+ color:white;border:0;border-radius:8px;
+}
+.item{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px;
+ padding:12px;background:#1b344c;
+ margin:8px 0;border-radius:9px;
+}
+.vote{
+ background:#08aa70;color:white;
+ padding:9px 12px;border:0;border-radius:8px;
+}
+.vote:disabled{background:#596879}
+.result{color:#ffd34e;font-size:13px;margin-top:8px}
+input,textarea,select{
+ width:100%;padding:13px;margin:8px 0;
+ background:#0b1a2c;color:white;
+ border:1px solid #38516b;
+ border-radius:9px;font-family:inherit;
+}
+textarea{min-height:85px;resize:vertical}
+.message{
+ background:#1b344c;padding:14px;
+ margin:12px 0;border-radius:12px;
+ overflow-wrap:anywhere;
+}
+.message small{color:#a7bfd1}
+.like{
+ background:#304760;color:#ff7798;
+ padding:9px 12px;border:0;
+ border-radius:8px;margin-top:10px;
+}
+.like:disabled{opacity:.55}
+.reward-code{
+ background:#142b40;padding:18px;
+ border-radius:13px;border:1px solid #287454;
+}
+.progress{
+ height:12px;background:#2b4056;
+ border-radius:20px;overflow:hidden;
+}
+.progress div{
+ height:100%;background:#21df91;width:0%;
+}
+footer{text-align:center;color:#8da4b9;padding:25px;font-size:12px}
+.locked{text-align:center;padding:20px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>⚽ FOOTBALL ARENA</h1>
+<p>دنیای فوتبال، رقابت و طرفداران</p>
+</header>
+
+<div class="coins">
+🪙 موجودی سکه: <span id="coinCount">0</span>
+</div>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">🏠 خانه</button>
+<button onclick="showPage('players',this)">⭐ بازیکنان</button>
+<button onclick="showPage('coaches',this)">🧠 مربیان</button>
+<button onclick="showPage('teams',this)">🏆 تیم‌ها</button>
+<button onclick="showPage('chat',this)">💬 گفت‌وگو</button>
+<button onclick="showPage('rewards',this)">🎁 جوایز</button>
+<button onclick="showPage('myteam',this)">👕 ساخت تیم</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="section active">
+<div class="hero">
+<div class="ball">⚽</div>
+<h2>به فوتبال آرنا خوش آمدی!</h2>
+<p>اینجا نظر تو درباره دنیای فوتبال مهم است.</p>
+</div>
+
+<div class="card">
+<h2>🎁 جایزه ورود روزانه</h2>
+<p>هر روز ۵ سکه رایگان دریافت کن.</p>
+<button class="primary" onclick="dailyReward()">دریافت ۵ سکه</button>
+<p id="dailyStatus" class="result"></p>
+</div>
+
+<div class="card">
+<h2>📊 وضعیت حساب</h2>
+<p>موجودی: <span id="homeCoins">0</span> سکه</p>
+<p>قیمت باز کردن ساخت تیم: ۸۰ سکه</p>
+<div class="progress"><div id="progressBar"></div></div>
+<p id="progressText"></p>
+</div>
+
+<div class="card">
+<h2>🔥 امکانات سایت</h2>
+<p>⭐ رأی‌گیری بازیکنان</p>
+<p>🧠 رأی‌گیری مربیان</p>
+<p>🏆 رأی‌گیری تیم‌ها</p>
+<p>💬 گفت‌وگوی طرفداران</p>
+<p>🎁 رمزهای جایزه</p>
+<p>👕 ساخت تیم اختصاصی</p>
+</div>
+</section>
+
+<!-- PLAYERS -->
+<section id="players" class="section">
+<h2>⭐ بهترین بازیکن فوتبال</h2>
+<p>به بازیکن محبوبت رأی بده.</p>
+<div id="playerList"></div>
+</section>
+
+<!-- COACHES -->
+<section id="coaches" class="section">
+<h2>🧠 بهترین مربی فوتبال</h2>
+<p>به مربی محبوبت رأی بده.</p>
+<div id="coachList"></div>
+</section>
+
+<!-- TEAMS -->
+<section id="teams" class="section">
+<h2>🏆 محبوب‌ترین تیم فوتبال</h2>
+<p>تیم محبوب خودت را انتخاب کن.</p>
+<div id="teamList"></div>
+</section>
+
+<!-- CHAT -->
+<section id="chat" class="section">
+<h2>💬 گفت‌وگوی فوتبالی</h2>
+
+<div class="card">
+<input id="username" maxlength="20" placeholder="نام خودت را وارد کن">
+<textarea id="messageText" maxlength="300" placeholder="پیامت را بنویس..."></textarea>
+<button class="primary" onclick="sendMessage()">ارسال پیام 🚀</button>
+</div>
+
+<h2>پیام‌های طرفداران</h2>
+<div id="messages"></div>
+</section>
+
+<!-- REWARDS -->
+<section id="rewards" class="section">
+<h2>🎁 جایزه ویژه</h2>
+
+<div class="reward-code">
+<h3>رمز جایزه را وارد کن</h3>
+<p>هر رمز معتبر = ۲۰ سکه</p>
+
+<input id="rewardInput" placeholder="رمز جایزه را وارد کن">
+
+<button class="primary" onclick="redeemCode()">
+دریافت جایزه 🎁
+</button>
+
+<p id="rewardStatus" class="result"></p>
+</div>
+
+<div class="card">
+<h3>💡 راهنمای جایزه</h3>
+<p>هر رمز فقط یک بار قابل استفاده است.</p>
+<p>اگر رمز را قبلاً استفاده کرده باشی، جایزه دوباره نمی‌گیری.</p>
+</div>
+</section>
+
+<!-- TEAM BUILDER -->
+<section id="myteam" class="section">
+<h2>👕 تیم اختصاصی من</h2>
+<div id="teamBuilder"></div>
+</section>
+
+</main>
+
+<footer>
+FOOTBALL ARENA © 2026
+<br>
+ساخته شده برای عاشقان فوتبال ❤️
+</footer>
+
+<script>
+
+// ----------------------
+// اطلاعات سایت
+// ----------------------
+
+const players=[
+"لیونل مسی","کریستیانو رونالدو","کیلیان امباپه",
+"ارلینگ هالند","لامین یامال","جود بلینگام",
+"وینیسیوس جونیور","محمد صلاح","لوکا مودریچ",
+"کوین دی‌بروینه","هری کین","رودری",
+"فیل فودن","بوکایو ساکا","پدری","گاوی",
+"نیمار","لوئیس سوارز","روبرت لواندوفسکی",
+"آنتوان گریزمان","سادیو مانه","سون هیونگ مین",
+"رافینیا","فدریکو والورده","فلوریان ویرتز",
+"جمال موسیالا","ویتینیا","برونو فرناندز",
+"ویکتور اوسیمن","پائولو دیبالا"
+];
+
+const coaches=[
+"پپ گواردیولا","ژوزه مورینیو","کارلو آنچلوتی",
+"یورگن کلوپ","میکل آرتتا","هانسی فلیک",
+"لوئیس انریکه","دیگو سیمئونه","توماس توخل",
+"آنتونیو کونته"
+];
+
+const teams=[
+"رئال مادرید","بارسلونا","منچستریونایتد",
+"منچسترسیتی","لیورپول","آرسنال","چلسی",
+"تاتنهام","بایرن مونیخ","بوروسیا دورتموند",
+"پاری سن ژرمن","یوونتوس","اینتر","آث میلان",
+"ناپولی","اتلتیکو مادرید","والنسیا","سویا",
+"آژاکس","آیندهوون","فاینورد","بنفيکا",
+"پورتو","اسپورتینگ لیسبون","گالاتاسرای",
+"فنرباغچه","بشیکتاش","النصر","الهلال",
+"الاتحاد","السد","العین","سپاهان",
+"پرسپولیس","استقلال","تراکتور","موناکو",
+"مارسی","رم","لسترسیتی"
+];
+
+// ----------------------
+// ذخیره اطلاعات
+// ----------------------
+
+function getData(key,fallback){
+ try{
+  const value=localStorage.getItem(key);
+  return value===null ? fallback : JSON.parse(value);
+ }catch(e){
+  return fallback;
+ }
+}
+
+function save(key,value){
+ try{
+  localStorage.setItem(key,JSON.stringify(value));
+ }catch(e){
+  alert("ذخیره اطلاعات انجام نشد. حافظه مرورگر را بررسی کن.");
+ }
+}
+
+let coins=getData("fa_coins",0);
+let votes=getData("fa_votes",{});
+let messages=getData("fa_messages",[]);
+let myLikes=getData("fa_likes",[]);
+let purchased=getData("fa_purchased",false);
+let myPlayers=getData("fa_myplayers",[]);
+let usedCodes=getData("fa_used_codes",[]);
+
+// ----------------------
+// به روزرسانی سکه
+// ----------------------
+
+function updateCoins(){
+ document.getElementById("coinCount").textContent=coins;
+ document.getElementById("homeCoins").textContent=coins;
+
+ document.getElementById("progressBar").style.width=
+ Math.min(coins/80*100,100)+"%";
+
+ document.getElementById("progressText").textContent=
+ purchased ? "بخش ساخت تیم خریداری شده است!" :
+ coins>=80 ? "آماده خرید بخش ساخت تیم هستی!" :
+ "تا باز شدن بخش ساخت تیم: "+(80-coins)+" سکه";
+
+ save("fa_coins",coins);
+}
+
+// ----------------------
+// تغییر صفحات
+// ----------------------
+
+function showPage(id,btn){
+ document.querySelectorAll(".section").forEach(s=>{
+  s.classList.remove("active");
+ });
+
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.remove("active");
+ });
+
+ btn.classList.add("active");
+
+ if(id==="chat")renderMessages();
+ if(id==="myteam")renderBuilder();
+}
+
+// ----------------------
+// جایزه روزانه
+// ----------------------
+
+function todayDate(){
+ const d=new Date();
+ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
+function dailyReward(){
+ const today=todayDate();
+ const last=getData("fa_last_reward","");
+
+ if(last===today){
+  document.getElementById("dailyStatus").textContent=
+  "امروز جایزه‌ات را گرفته‌ای! فردا دوباره بیا.";
+  return;
+ }
+
+ coins+=5;
+ save("fa_last_reward",today);
+ updateCoins();
+
+ document.getElementById("dailyStatus").textContent=
+ "🎉 تبریک! ۵ سکه دریافت کردی.";
+}
+
+// ----------------------
+// رمزهای جایزه
+// ----------------------
+
+const rewardCodes=[
+ "poyan",
+ "20po",
+ "pssda",
+ "kurdish",
+ "Kourtney",
+ "aaaadhs",
+ "poyan poyan poyan b"
+];
+
+function redeemCode(){
+ const input=document.getElementById("rewardInput");
+ const status=document.getElementById("rewardStatus");
+
+ const code=input.value.trim();
+
+ if(!code){
+  status.textContent="اول رمز را وارد کن!";
+  return;
+ }
+
+ const found=rewardCodes.find(
+  x=>x.toLowerCase()===code.toLowerCase()
+ );
+
+ if(!found){
+  status.textContent="❌ رمز اشتباه است!";
+  return;
+ }
+
+ if(usedCodes.includes(found)){
+  status.textContent="⚠️ این رمز قبلاً استفاده شده است!";
+  return;
+ }
+
+ usedCodes.push(found);
+ save("fa_used_codes",usedCodes);
+
+ coins+=20;
+ updateCoins();
+
+ status.textContent="🎉 تبریک! ۲۰ سکه دریافت کردی.";
+ input.value="";
+}
+
+// ----------------------
+// سیستم رأی گیری
+// ----------------------
+
+function renderPoll(list,id,elementId){
+ const box=document.getElementById(elementId);
+ box.innerHTML="";
+
+ const oldVote=votes[id];
+ const counts=getData("fa_counts_"+id,{});
+
+ list.forEach((name,index)=>{
+  const row=document.createElement("div");
+  row.className="card";
+
+  const title=document.createElement("b");
+  title.textContent=(index+1)+". "+name;
+
+  const count=document.createElement("div");
+  count.className="result";
+  count.textContent="تعداد رأی: "+(counts[name]||0);
+
+  const button=document.createElement("button");
+  button.className="vote";
+  button.textContent=oldVote ? "رأی ثبت شده" : "رأی دادن";
+  button.disabled=!!oldVote;
+
+  button.onclick=()=>{
+   if(votes[id])return;
+
+   votes[id]=name;
+   save("fa_votes",votes);
+
+   counts[name]=(counts[name]||0)+1;
+   save("fa_counts_"+id,counts);
+
+   renderPoll(list,id,elementId);
+  };
+
+  row.append(title,button,count);
+  box.appendChild(row);
+ });
+}
+
+// ----------------------
+// ارسال پیام
+// ----------------------
+
+function sendMessage(){
+ const name=document.getElementById("username").value.trim();
+ const content=document.getElementById("messageText").value.trim();
+
+ if(!name||!content){
+  alert("نام و متن پیام را وارد کن.");
+  return;
+ }
+
+ messages=getData("fa_messages",[]);
+
+ messages.push({
+  name:name,
+  text:content,
+  likes:0,
+  id:Date.now()+"_"+Math.random().toString(36).slice(2)
+ });
+
+ save("fa_messages",messages);
+
+ document.getElementById("messageText").value="";
+ renderMessages();
+}
+
+// ----------------------
+// لایک پیام ها
+// ----------------------
+
+function renderMessages(){
+ const box=document.getElementById("messages");
+ box.innerHTML="";
+
+ messages=getData("fa_messages",[]);
+
+ if(messages.length===0){
+  box.textContent="هنوز پیامی ارسال نشده است!";
+  return;
+ }
+
+ messages.slice().reverse().forEach(m=>{
+  const card=document.createElement("div");
+  card.className="message";
+
+  const name=document.createElement("b");
+  name.textContent="👤 "+m.name;
+
+  const text=document.createElement("p");
+  text.textContent=m.text;
+
+  const like=document.createElement("button");
+  like.className="like";
+
+  const liked=myLikes.includes(m.id);
+
+  like.textContent="❤️ "+m.likes+" لایک";
+  like.disabled=liked;
+
+  if(liked)like.textContent+=" ✓";
+
+  like.onclick=()=>{
+   if(myLikes.includes(m.id))return;
+
+   const index=messages.findIndex(x=>x.id===m.id);
+   if(index===-1)return;
+
+   messages[index].likes++;
+   myLikes.push(m.id);
+
+   save("fa_messages",messages);
+   save("fa_likes",myLikes);
+
+   renderMessages();
+  };
+
+  card.append(name,text,like);
+  box.appendChild(card);
+ });
+}
+
+// ----------------------
+// ساخت تیم با 80 سکه
+// ----------------------
+
+const positions=[
+"دروازه‌بان",
+"مدافع راست",
+"مدافع وسط ۱",
+"مدافع وسط ۲",
+"مدافع چپ",
+"هافبک دفاعی",
+"هافبک مرکزی",
+"هافبک هجومی",
+"وینگر راست",
+"وینگر چپ",
+"مهاجم"
+];
+
+function renderBuilder(){
+ const box=document.getElementById("teamBuilder");
+ box.innerHTML="";
+
+ if(!purchased){
+  const card=document.createElement("div");
+  card.className="card locked";
+
+  const title=document.createElement("h2");
+  title.textContent="🔒 بخش ساخت تیم قفل است";
+
+  const info=document.createElement("p");
+  info.textContent="برای خرید این بخش به ۸۰ سکه نیاز داری.";
+
+  const button=document.createElement("button");
+  button.className="primary";
+  button.textContent="خرید بخش ساخت تیم - ۸۰ سکه";
+
+  button.onclick=()=>{
+   if(purchased)return;
+
+   if(coins<80){
+    alert("سکه کافی نداری! "+(80-coins)+" سکه دیگر لازم داری.");
+    return;
+   }
+
+   coins-=80;
+   purchased=true;
+
+   save("fa_purchased",true);
+   updateCoins();
+   renderBuilder();
+  };
+
+  card.append(title,info,button);
+  box.append(card);
+  return;
+ }
+
+ const title=document.createElement("h3");
+ title.textContent="⚽ ترکیب اختصاصی من";
+
+ box.append(title);
+
+ positions.forEach((position,index)=>{
+  const label=document.createElement("label");
+  label.textContent=position;
+
+  const select=document.createElement("select");
+
+  const empty=document.createElement("option");
+  empty.value="";
+  empty.textContent="انتخاب بازیکن";
+  select.append(empty);
+
+  players.forEach(p=>{
+   const option=document.createElement("option");
+   option.value=p;
+   option.textContent=p;
+   select.append(option);
+  });
+
+  select.value=myPlayers[index]||"";
+
+  select.onchange=()=>{
+   myPlayers[index]=select.value;
+   save("fa_myplayers",myPlayers);
+  };
+
+  box.append(label,select);
+ });
+
+ const saveButton=document.createElement("button");
+ saveButton.className="primary";
+ saveButton.textContent="💾 ذخیره ترکیب من";
+
+ saveButton.onclick=()=>{
+  save("fa_myplayers",myPlayers);
+  alert("ترکیب تیمت ذخیره شد!");
+ };
+
+ box.append(saveButton);
+}
+
+// ----------------------
+// شروع سایت
+// ----------------------
+
+renderPoll(players,"players","playerList");
+renderPoll(coaches,"coaches","coachList");
+renderPoll(teams,"teams","teamList");
+
+updateCoins();
+
+if(getData("fa_last_reward","")===todayDate()){
+ document.getElementById("dailyStatus").textContent=
+ "جایزه امروز را دریافت کرده‌ای.";
+}else{
+ document.getElementById("dailyStatus").textContent=
+ "هنوز جایزه امروز را دریافت نکرده‌ای.";
+}
+
+</script>
+<footer style="
+  background:#101827;
+  color:white;
+  text-align:center;
+  padding:30px 15px;
+  margin-top:30px;
+  border-top:2px solid #d4af37;
+">
+  <h2 style="color:#facc15; letter-spacing:4px;">
+    POUYAN
+  </h2>
+  <h3>FOUNDER & DEVELOPER</h3>
+  <p>طراحی و توسعه توسط پویان ❤️</p>
+  <small>© 2026 Football Arena</small>
+</footer>
+</body>
+</html>
